@@ -51,6 +51,10 @@ spec:
           runAsNonRoot: false
           runAsUser: 0
           privileged: false
+          {{- if eq (include "better-stack-collector.appArmorUnconfined" .) "true" }}
+          appArmorProfile:
+            type: Unconfined
+          {{- end }}
         env:
           # Custom environment variables from values.yaml
           {{- range $key, $value := .Values.collector.env }}
