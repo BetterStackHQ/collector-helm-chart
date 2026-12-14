@@ -165,6 +165,16 @@ securityContext:
   # beyla:
   #   privileged: true
 
+  # Run the collector and collector-host containers with the AppArmor profile
+  # Unconfined. Set this to true when the collector pods don't start and the
+  # collector container logs "PermissionError: [Errno 13] Permission denied"
+  # from supervisord: the node's AppArmor profile stops supervisord from
+  # sending signals to its own child processes. Other pods keep their profile.
+  # Needs Kubernetes 1.30 or newer, which added the
+  # securityContext.appArmorProfile field. On nodes without AppArmor it changes
+  # nothing.
+  appArmorUnconfined: false
+
 # Image pull secrets
 imagePullSecrets: []
 

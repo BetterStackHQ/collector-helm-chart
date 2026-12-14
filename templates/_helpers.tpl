@@ -118,14 +118,26 @@ existing beyla-based installs keep working.
 {{- end -}}
 
 {{/*
-eBPF security context - defaults under 'ebpf', deprecated 'beyla' still supported
+"true" only when securityContext.appArmorUnconfined is true, so a quoted "false"
+keeps AppArmor on.
+*/}}
+{{- define "better-stack-collector.appArmorUnconfined" -}}
+{{- dig "appArmorUnconfined" false (.Values.securityContext | default dict) | toString -}}
+{{- end -}}
+
+{{/*
+eBPF security context - defaults under 'ebpf', deprecated 'beyla' still supported.
+securityContext.appArmorUnconfined replaces any appArmorProfile set there.
 */}}
 {{- define "better-stack-collector.ebpf.securityContext" -}}
+{{- $securityContext := .Values.securityContext.ebpf -}}
 {{- if .Values.securityContext.beyla -}}
-{{- .Values.securityContext.beyla | toYaml -}}
-{{- else -}}
-{{- .Values.securityContext.ebpf | toYaml -}}
+{{- $securityContext = .Values.securityContext.beyla -}}
 {{- end -}}
+{{- if eq (include "better-stack-collector.appArmorUnconfined" .) "true" -}}
+{{- $securityContext = set (omit ($securityContext | default dict) "appArmorProfile") "appArmorProfile" (dict "type" "Unconfined") -}}
+{{- end -}}
+{{- $securityContext | toYaml -}}
 {{- end -}}
 
 {{/*
